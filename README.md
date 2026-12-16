@@ -7,6 +7,10 @@ SchedLab compares CPU scheduling algorithms and demonstrates operating system co
 
 ## Team
 Four team members.
+Kashf 
+Anoushay 
+Faizan 
+Hashir
 
 ## Environment
 See [Setup Guide](docs/setup-guide.md).
