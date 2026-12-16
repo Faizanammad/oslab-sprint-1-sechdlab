@@ -1,0 +1,8 @@
+*.o
+*.out
+schedlab
+test
+thread_test
+build/
+.vscode/
+*.log
