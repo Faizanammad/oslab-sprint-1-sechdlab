@@ -7,5 +7,6 @@
 void fcfs(std::vector<Process>& processes);
 void sjf(std::vector<Process>& processes);
 void roundRobin(std::vector<Process>& processes, int timeQuantum);
+void priorityScheduling(std::vector<Process>& processes);
 
 #endif
