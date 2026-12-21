@@ -9,5 +9,6 @@ void sjf(std::vector<Process>& processes);
 void roundRobin(std::vector<Process>& processes, int timeQuantum);
 void priorityScheduling(std::vector<Process>& processes);
 void srtf(std::vector<Process>& processes);
+void preemptivePriority(std::vector<Process>& processes);
 
 #endif
