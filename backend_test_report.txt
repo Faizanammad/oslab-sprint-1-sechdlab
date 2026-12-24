@@ -1,0 +1,29 @@
+SchedLab FastAPI Backend Verification Report
+============================================
+
+[GET /]
+{"status":"ok","service":"SchedLab FastAPI Backend"}
+
+[POST /simulate - FCFS]
+Input:  {"algorithm": "fcfs", "processes": [{"id": 1, "arrivalTime": 0, "burstTime": 4}, {"id": 2, "arrivalTime": 1, "burstTime": 3}]}
+Output: {"algorithm":"fcfs","avgWaitingTime":1.5,"avgTurnaroundTime":5.0,"avgResponseTime":1.5,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":0,"completionTime":4,"turnaroundTime":4,"waitingTime":0,"responseTime":0},{"id":2,"arrivalTime":1,"burstTime":3,"priority":0,"completionTime":7,"turnaroundTime":6,"waitingTime":3,"responseTime":3}]}
+
+[POST /simulate - SJF]
+Input:  {"algorithm": "sjf", "processes": [{"id": 1, "arrivalTime": 0, "burstTime": 4}, {"id": 2, "arrivalTime": 1, "burstTime": 3}]}
+Output: {"algorithm":"sjf","avgWaitingTime":1.5,"avgTurnaroundTime":5.0,"avgResponseTime":1.5,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":0,"completionTime":4,"turnaroundTime":4,"waitingTime":0,"responseTime":0},{"id":2,"arrivalTime":1,"burstTime":3,"priority":0,"completionTime":7,"turnaroundTime":6,"waitingTime":3,"responseTime":3}]}
+
+[POST /simulate - RR]
+Input:  {"algorithm": "rr", "quantum": 2, "processes": [{"id": 1, "arrivalTime": 0, "burstTime": 4}, {"id": 2, "arrivalTime": 1, "burstTime": 3}]}
+Output: {"algorithm":"rr","avgWaitingTime":2.5,"avgTurnaroundTime":6.0,"avgResponseTime":0.5,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":0,"completionTime":6,"turnaroundTime":6,"waitingTime":2,"responseTime":0},{"id":2,"arrivalTime":1,"burstTime":3,"priority":0,"completionTime":7,"turnaroundTime":6,"waitingTime":3,"responseTime":1}]}
+
+[POST /simulate - PRIORITY]
+Input:  {"algorithm": "priority", "processes": [{"id": 1, "arrivalTime": 0, "burstTime": 4, "priority": 2}, {"id": 2, "arrivalTime": 1, "burstTime": 3, "priority": 1}]}
+Output: {"algorithm":"priority","avgWaitingTime":1.5,"avgTurnaroundTime":5.0,"avgResponseTime":1.5,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":2,"completionTime":4,"turnaroundTime":4,"waitingTime":0,"responseTime":0},{"id":2,"arrivalTime":1,"burstTime":3,"priority":1,"completionTime":7,"turnaroundTime":6,"waitingTime":3,"responseTime":3}]}
+
+[POST /simulate - SRTF]
+Input:  {"algorithm": "srtf", "processes": [{"id": 1, "arrivalTime": 0, "burstTime": 4}, {"id": 2, "arrivalTime": 1, "burstTime": 2}]}
+Output: {"algorithm":"srtf","avgWaitingTime":1.0,"avgTurnaroundTime":4.0,"avgResponseTime":0.0,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":0,"completionTime":6,"turnaroundTime":6,"waitingTime":2,"responseTime":0},{"id":2,"arrivalTime":1,"burstTime":2,"priority":0,"completionTime":3,"turnaroundTime":2,"waitingTime":0,"responseTime":0}]}
+
+[POST /simulate - PREEMPTIVE_PRIORITY]
+Input:  {"algorithm": "preemptive_priority", "processes": [{"id": 1, "arrivalTime": 0, "burstTime": 4, "priority": 2}, {"id": 2, "arrivalTime": 1, "burstTime": 3, "priority": 1}]}
+Output: {"algorithm":"preemptive_priority","avgWaitingTime":1.5,"avgTurnaroundTime":5.0,"avgResponseTime":0.0,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":2,"completionTime":7,"turnaroundTime":7,"waitingTime":3,"responseTime":0},{"id":2,"arrivalTime":1,"burstTime":3,"priority":1,"completionTime":4,"turnaroundTime":3,"waitingTime":0,"responseTime":0}]}
