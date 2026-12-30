@@ -32,3 +32,12 @@ Operating Systems Lab Project implementing core CPU scheduling algorithms in C++
 sudo systemctl start mysql
 sudo mysql < database/schema.sql
 sudo mysql < database/seed.sql
+
+## Full-Stack Run Guide (Backend + MySQL + Frontend)
+
+### 1. Start MySQL
+```bash
+sudo systemctl start mysql
+sudo mysql < database/schema.sql
+sudo mysql < database/seed.sql
+## Full-Stack Run Guide (Backend + MySQL + Frontend)
