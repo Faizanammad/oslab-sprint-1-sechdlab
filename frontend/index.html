@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchedLab — CPU Scheduling Simulator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 24px; background: #f4f6f9; color: #1e293b; }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; color: #0f172a; }
+    .subtitle { margin: 0 0 20px; color: #64748b; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; color: #475569; gap: 4px; }
+    select, input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+    button { padding: 9px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 5px 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; font-size: 0.92rem; }
+    th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .metric-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
+    .metric-val { font-size: 1.5rem; font-weight: 700; color: #2563eb; }
+    .metric-label { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+    .status { font-size: 0.88rem; margin-top: 8px; padding: 8px 12px; border-radius: 6px; display: none; }
+    .status.ok { display: block; background: #dcfce7; color: #166534; }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
+    .bar-wrap { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .bar-item { background: #3b82f6; color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SchedLab — CPU Scheduling Simulator</h1>
+    <p class="subtitle">FastAPI + C++17 Core + MySQL Persistence</p>
+
+    <div class="card">
+      <div class="controls">
+        <label>
+          Algorithm
+          <select id="algorithm" onchange="toggleQuantum()">
+            <option value="fcfs">FCFS (First Come First Served)</option>
+            <option value="sjf">SJF (Shortest Job First)</option>
+            <option value="rr">Round Robin (RR)</option>
+            <option value="priority">Priority (Non-Preemptive)</option>
+            <option value="srtf">SRTF (Shortest Remaining Time First)</option>
+            <option value="preemptive_priority">Preemptive Priority</option>
+          </select>
+        </label>
+        <label id="quantumLabel" style="display:none;">
+          Time Quantum
+          <input type="number" id="timeQuantum" value="2" min="1" style="width: 100px;" />
+        </label>
+        <label>
+          Scenario Title
+          <input type="text" id="title" value="Lab Demo Run" placeholder="e.g. RR Test" />
+        </label>
+        <label>
+          API URL
+          <input type="text" id="apiUrl" value="http://127.0.0.1:8005" style="width: 190px;" />
+        </label>
+      </div>
+
+      <table id="procTable">
+        <thead>
+          <tr>
+            <th>Process ID</th>
+            <th>Arrival Time</th>
+            <th>Burst Time</th>
+            <th>Priority</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="procBody"></tbody>
+      </table>
+
+      <div style="margin-top: 14px; display: flex; gap: 10px;">
+        <button class="btn-secondary" onclick="addRow()">+ Add Process</button>
+        <button class="btn-primary" onclick="runSimulation()">Run Simulation</button>
+        <button class="btn-secondary" onclick="loadHistory()">Refresh DB History</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <h2 style="margin-top:0; font-size:1.2rem;">Simulation Results</h2>
+      <div class="metrics-grid">
+        <div class="metric-box"><div class="metric-val" id="avgWT">-</div><div class="metric-label">Avg Waiting Time</div></div>
+        <div class="metric-box"><div class="metric-val" id="avgTAT">-</div><div class="metric-label">Avg Turnaround Time</div></div>
+        <div class="metric-box"><div class="metric-val" id="avgRT">-</div><div class="metric-label">Avg Response Time</div></div>
+      </div>
+
+      <div id="completionOrder" class="bar-wrap"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Arrival</th>
+            <th>Burst</th>
+            <th>Priority</th>
+            <th>Completion</th>
+            <th>Turnaround</th>
+            <th>Waiting</th>
+            <th>Response</th>
+          </tr>
+        </thead>
+        <tbody id="resBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.2rem;">Recent Saved Runs (MySQL)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Algorithm</th>
+            <th>Quantum</th>
+            <th>Avg WT</th>
+            <th>Avg TAT</th>
+            <th>Avg RT</th>
+          </tr>
+        </thead>
+        <tbody id="histBody">
+          <tr><td colspan="6" style="color:#64748b;">Click "Refresh DB History" after starting the server.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let nextId = 1;
+
+    function toggleQuantum() {
+      const algo = document.getElementById('algorithm').value;
+      document.getElementById('quantumLabel').style.display = (algo === 'rr') ? 'flex' : 'none';
+    }
+
+    function addRow(arrival = 0, burst = 4, priority = 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="number" class="pid" value="${nextId++}" min="1" style="width:70px" /></td>
+        <td><input type="number" class="arrival" value="${arrival}" min="0" style="width:80px" /></td>
+        <td><input type="number" class="burst" value="${burst}" min="1" style="width:80px" /></td>
+        <td><input type="number" class="priority" value="${priority}" style="width:80px" /></td>
+        <td><button class="btn-danger" onclick="this.closest('tr').remove()">Remove</button></td>
+      `;
+      document.getElementById('procBody').appendChild(tr);
+    }
+
+    function showStatus(msg, ok) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = 'status ' + (ok ? 'ok' : 'err');
+    }
+
+    async function runSimulation() {
+      const apiUrl = document.getElementById('apiUrl').value.replace(/\/$/, '');
+      const algorithm = document.getElementById('algorithm').value;
+      const timeQuantum = parseInt(document.getElementById('timeQuantum').value, 10) || 2;
+      const title = document.getElementById('title').value.trim() || `${algorithm.toUpperCase()} Run`;
+
+      const rows = Array.from(document.querySelectorAll('#procBody tr'));
+      const processes = rows.map(r => ({
+        id: parseInt(r.querySelector('.pid').value, 10),
+        arrivalTime: parseInt(r.querySelector('.arrival').value, 10),
+        burstTime: parseInt(r.querySelector('.burst').value, 10),
+        priority: parseInt(r.querySelector('.priority').value, 10) || 0,
+      }));
+
+      if (processes.length === 0) {
+        showStatus('Add at least one process first.', false);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiUrl}/simulate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ algorithm, timeQuantum, title, processes })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Simulation failed');
+
+        document.getElementById('resultCard').style.display = 'block';
+        document.getElementById('avgWT').textContent = data.avgWaitingTime;
+        document.getElementById('avgTAT').textContent = data.avgTurnaroundTime;
+        document.getElementById('avgRT').textContent = data.avgResponseTime;
+
+        const resBody = document.getElementById('resBody');
+        resBody.innerHTML = data.processes.map(p => `
+          <tr>
+            <td>P${p.id}</td>
+            <td>${p.arrivalTime}</td>
+            <td>${p.burstTime}</td>
+            <td>${p.priority}</td>
+            <td>${p.completionTime}</td>
+            <td>${p.turnaroundTime}</td>
+            <td>${p.waitingTime}</td>
+            <td>${p.responseTime}</td>
+          </tr>
+        `).join('');
+
+        const ordered = [...data.processes].sort((a, b) => a.completionTime - b.completionTime);
+        document.getElementById('completionOrder').innerHTML = ordered.map(
+          p => `<div class="bar-item">P${p.id} (done @ ${p.completionTime})</div>`
+        ).join('');
+
+        const savedNote = data.savedScenarioId ? ` Saved to MySQL (scenario #${data.savedScenarioId}).` : (data.dbWarning ? ` (${data.dbWarning})` : '');
+        showStatus(`Simulation succeeded (${data.algorithm.toUpperCase()}).${savedNote}`, true);
+        loadHistory();
+      } catch (err) {
+        showStatus(`Error: ${err.message}`, false);
+      }
+    }
+
+    async function loadHistory() {
+      const apiUrl = document.getElementById('apiUrl').value.replace(/\/$/, '');
+      try {
+        const res = await fetch(`${apiUrl}/results?limit=10`);
+        if (!res.ok) throw new Error('Could not fetch history');
+        const rows = await res.json();
+        const body = document.getElementById('histBody');
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="6" style="color:#64748b;">No saved runs yet.</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(r => `
+          <tr>
+            <td>${r.title}</td>
+            <td>${r.algorithm.toUpperCase()}</td>
+            <td>${r.time_quantum ?? '-'}</td>
+            <td>${r.avg_waiting_time}</td>
+            <td>${r.avg_turnaround_time}</td>
+            <td>${r.avg_response_time}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+
+    // Seed with 2 default processes
+    addRow(0, 4, 2);
+    addRow(1, 3, 1);
+  </script>
+</body>
+</html>
