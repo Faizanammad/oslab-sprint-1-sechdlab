@@ -23,3 +23,12 @@ Operating Systems Lab Project implementing core CPU scheduling algorithms in C++
 - Priority: g++ -std=c++17 core/src/priority.cpp tests/test_priority.cpp -Icore/include -o test_priority && ./test_priority && rm test_priority
 - SRTF: g++ -std=c++17 core/src/srtf.cpp tests/test_srtf.cpp -Icore/include -o test_srtf && ./test_srtf && rm test_srtf
 - Preemptive Priority: g++ -std=c++17 core/src/preemptive_priority.cpp tests/test_preemptive_priority.cpp -Icore/include -o test_pp && ./test_pp && rm test_pp
+
+
+## Full-Stack Run Guide (Backend + MySQL + Frontend)
+
+### 1. Start MySQL
+```bash
+sudo systemctl start mysql
+sudo mysql < database/schema.sql
+sudo mysql < database/seed.sql
