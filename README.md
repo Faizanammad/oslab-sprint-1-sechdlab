@@ -24,6 +24,7 @@ Operating Systems Lab Project implementing core CPU scheduling algorithms in C++
 - SRTF: g++ -std=c++17 core/src/srtf.cpp tests/test_srtf.cpp -Icore/include -o test_srtf && ./test_srtf && rm test_srtf
 - Preemptive Priority: g++ -std=c++17 core/src/preemptive_priority.cpp tests/test_preemptive_priority.cpp -Icore/include -o test_pp && ./test_pp && rm test_pp
 
+
 ## Full-Stack Run Guide (Backend + MySQL + Frontend)
 
 ### 1. Start MySQL
@@ -31,4 +32,27 @@ Operating Systems Lab Project implementing core CPU scheduling algorithms in C++
 sudo systemctl start mysql
 sudo mysql < database/schema.sql
 sudo mysql < database/seed.sql
-python3 -m uvicorn backend.main:app --port 8005 --loop asyncio
+
+## Full-Stack Run Guide (Backend + MySQL + Frontend)
+
+### 1. Start MySQL
+```bash
+sudo systemctl start mysql
+sudo mysql < database/schema.sql
+sudo mysql < database/seed.sql
+## Full-Stack Run Guide (Backend + MySQL + Frontend)
+
+## API Endpoints
+- `GET /` — Health check
+- `POST /auth/register` — Register a new user
+- `POST /auth/login` — User login
+- `POST /simulate` — Run CPU scheduling simulation via C++17 core and save results to MySQL
+- `GET /results` — Fetch saved simulation history from MySQL
+
+## Verification Report
+See `backend_test_report.txt` for FastAPI `/simulate` verification across all 6 algorithms (FCFS, SJF, RR, Priority, SRTF, Preemptive Priority).
+
+## Team Members
+- Faizan Ammad
+- Anoushay Rizwan
+- Kashf Zaheer
