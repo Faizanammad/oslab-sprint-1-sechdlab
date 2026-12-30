@@ -1,0 +1,33 @@
+name: SchedLab CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install g++
+        run: sudo apt-get update && sudo apt-get install -y g++
+
+      - name: Build C++17 OS core
+        run: g++ -std=c++17 -O2 -Icore/include core/src/*.cpp -o schedlab_core
+
+      - name: Smoke test OS core (FCFS)
+        run: |
+          echo '{"algorithm":"fcfs","timeQuantum":2,"processes":[{"id":1,"arrivalTime":0,"burstTime":4,"priority":1},{"id":2,"arrivalTime":1,"burstTime":3,"priority":2}]}' | ./schedlab_core
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
