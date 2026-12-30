@@ -56,3 +56,46 @@ See `backend_test_report.txt` for FastAPI `/simulate` verification across all 6 
 - Faizan Ammad
 - Anoushay Rizwan
 - Kashf Zaheer
+
+# SchedLab — CPU Scheduling Simulator
+
+**SchedLab** is an interactive Operating Systems CPU Scheduling simulator built with a **C++17 core engine**, **FastAPI backend**, **MySQL persistence**, and a **web-based frontend** with Gantt chart visualization and performance metrics.
+
+---
+
+## Features
+
+- **6 CPU Scheduling Algorithms (C++17 Core):**
+  - First-Come, First-Served (FCFS)
+  - Shortest Job First (SJF)
+  - Shortest Remaining Time First (SRTF)
+  - Round Robin (RR)
+  - Priority Scheduling (Non-Preemptive)
+  - Preemptive Priority Scheduling
+- **Interactive Frontend UI:** Visualize Gantt charts, Waiting Time (WT), Turnaround Time (TAT), and Response Time (RT).
+- **MySQL Persistence:** Automatically stores and retrieves past simulation runs.
+- **CI/CD & Container Ready:** Includes GitHub Actions CI workflow (`.github/workflows/ci.yml`), `Dockerfile`, and `docker-compose.yml`.
+
+---
+
+## Performance Verification: RR vs FCFS
+
+Sample benchmark runs saved in MySQL (`Quantum = 2`):
+
+| Workload | Algorithm | Quantum | Avg WT | Avg TAT | Avg RT |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Lab Demo Run | **FCFS** | 2 | 1.5 | **5.0** | 1.5 |
+| Round Robin Demo Workload | **RR** | 2 | 3.0 | 7.0 | **0.5** |
+
+- **Response Time (RT):** Round Robin outperforms FCFS (`0.5` vs `1.5`) because processes receive CPU time earlier.
+- **Turnaround Time (TAT):** FCFS outperforms Round Robin (`5.0` vs `7.0`) due to lower context-switching overhead.
+
+---
+
+## How to Run Locally (Ubuntu / Linux)
+
+### 1. Start FastAPI Backend (Terminal 1)
+```bash
+cd ~/oslab-sprint-1-sechdlab
+pip install -r backend/requirements.txt
+python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8005
