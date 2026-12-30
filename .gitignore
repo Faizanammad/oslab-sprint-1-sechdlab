@@ -6,3 +6,9 @@ thread_test
 build/
 .vscode/
 *.log
+
+# Compiled binaries & Python cache
+schedlab_core
+__pycache__/
+*.pyc
+.env
