@@ -41,3 +41,18 @@ sudo systemctl start mysql
 sudo mysql < database/schema.sql
 sudo mysql < database/seed.sql
 ## Full-Stack Run Guide (Backend + MySQL + Frontend)
+
+## API Endpoints
+- `GET /` — Health check
+- `POST /auth/register` — Register a new user
+- `POST /auth/login` — User login
+- `POST /simulate` — Run CPU scheduling simulation via C++17 core and save results to MySQL
+- `GET /results` — Fetch saved simulation history from MySQL
+
+## Verification Report
+See `backend_test_report.txt` for FastAPI `/simulate` verification across all 6 algorithms (FCFS, SJF, RR, Priority, SRTF, Preemptive Priority).
+
+## Team Members
+- Faizan Ammad
+- Anoushay Rizwan
+- Kashf Zaheer
